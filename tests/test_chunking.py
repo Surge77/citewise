@@ -1,3 +1,5 @@
+import pytest
+
 from citewise.chunking import chunk_document, split_sentences
 
 from tests.conftest import make_document
@@ -15,6 +17,33 @@ class TestSplitSentences:
 
     def test_splits_before_a_number_when_there_is_a_space(self):
         assert split_sentences("Total was five. 3 items failed.") == ["Total was five.", "3 items failed."]
+
+    def test_splits_before_a_glued_number_after_an_exclamation_or_question_mark(self):
+        assert split_sentences("Upload failed!3 retries left. Why?2 reasons.") == [
+            "Upload failed!",
+            "3 retries left.",
+            "Why?",
+            "2 reasons.",
+        ]
+
+    @pytest.mark.parametrize(("opening", "closing"), [('"', '"'), ("“", "”")])
+    def test_keeps_a_glued_closing_quote_with_its_sentence(self, opening, closing):
+        text = f"He said {opening}The End.{closing}Next starts"
+
+        assert split_sentences(text) == [f"He said {opening}The End.{closing}", "Next starts"]
+
+    def test_keeps_a_closing_quote_with_its_sentence_before_a_space(self):
+        assert split_sentences('He said "Stop!" Then left.') == ['He said "Stop!"', "Then left."]
+
+    def test_splits_after_an_ellipsis_glued_to_a_capital(self):
+        assert split_sentences("Wait...Then go.") == ["Wait...", "Then go."]
+
+    @pytest.mark.parametrize(
+        "text",
+        ["Pi is 3.14 exactly.", "See example.com/page?id=3 for details.", "Wait...then go.", "Use e.g. the default."],
+    )
+    def test_does_not_split_decimals_urls_ellipses_or_abbreviations(self, text):
+        assert split_sentences(text) == [text]
 
     def test_returns_empty_list_for_blank_text(self):
         assert split_sentences("   ") == []

@@ -3,9 +3,13 @@ from dataclasses import dataclass
 
 from citewise.ingest import Document
 
-# Also splits "end.Next" because pypdf glues lines and repeated paragraphs together without a space. That no-space
-# case is limited to capitals so decimals and versions like 0.05 and 3.9 stay whole.
-SENTENCE_BOUNDARY = re.compile(r"(?<=[.!?])(?:\s+(?=[A-Z0-9\"'(])|(?=[A-Z]))")
+# pypdf glues lines and repeated paragraphs together without a space, so "end.Next" and "failed!3" must split too.
+# A glued digit after "." is not split, so decimals and versions like 0.05 and 3.9 stay whole. A closing quote
+# directly after the punctuation belongs to the sentence it ends.
+SENTENCE_BOUNDARY = re.compile(
+    r"(?:(?<=[.!?])|(?<=[.!?][\"'”’]))"
+    r"(?:\s+(?=[A-Z0-9\"'(])|(?=[A-Z])|(?<!\.)(?=[0-9]))"
+)
 
 
 @dataclass(frozen=True)
