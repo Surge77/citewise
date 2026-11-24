@@ -81,7 +81,8 @@ skipped, and passages from PDFs no longer in `data/` are removed.
 ## API
 
 `POST /api/ask` with `{"question": "..."}` (1–500 characters), plus an optional `history` list of up to 8 earlier
-turns (`{"role": "user" | "assistant", "text": "..."}`) for follow-up questions:
+turns (`{"role": "user" | "assistant", "text": "..."}`, each `text` up to 4,000 characters) for follow-up
+questions:
 
 ```json
 {
