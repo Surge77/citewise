@@ -22,9 +22,12 @@ def index_pdf(doc: Document, store: ChunkStore, max_chars: int) -> int:
 
 def index_directory(data_dir: Path, store: ChunkStore, max_chars: int) -> dict[str, int]:
     """Make the store match data_dir: index new PDFs and drop chunks of PDFs that were replaced or deleted."""
-    documents = [load_pdf(pdf) for pdf in sorted(data_dir.glob("*.pdf"))]
-    added = {doc.name: index_pdf(doc, store, max_chars) for doc in documents}
-    current_ids = {doc.doc_id for doc in documents}
+    added: dict[str, int] = {}
+    current_ids: set[str] = set()
+    for pdf in sorted(data_dir.glob("*.pdf")):
+        doc = load_pdf(pdf)
+        added[doc.name] = index_pdf(doc, store, max_chars)
+        current_ids.add(doc.doc_id)
     for doc_id, name in store.chunk_counts():
         if doc_id not in current_ids:
             store.remove_document(doc_id)
