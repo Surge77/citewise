@@ -38,6 +38,10 @@ class TestBuildPrompt:
 
         assert NOT_FOUND in prompt
 
+    def test_prompt_asks_for_plain_text(self):
+        # The page renders answers with textContent, so Markdown would show as raw asterisks.
+        assert "no Markdown" in build_prompt("q", [make_hit("text")])
+
 
 class TestCitedNumbers:
     @pytest.mark.parametrize(
